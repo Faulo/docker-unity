@@ -261,7 +261,10 @@ and license directories. The sidecar shares these mounts with its workers, so
 editors can be reused across requests and container recreation.
 
 Runtime supervision state lives at `/run/unity` on Linux and
-`C:\ProgramData\unity` on Windows. The built-in Docker health check runs
+`C:\ProgramData\unity-runtime` on Windows, outside the shared license volume at
+`C:\ProgramData\Unity`. Keep supervision state private to each container so
+workers cannot overwrite readiness records or reconcile another container's
+processes. `UNITY_STATE_DIRECTORY` can override the location. The built-in Docker health check runs
 `unity-sidecar health` every 60 seconds, with a 10-second timeout, 30-second
 start period, and three retries.
 

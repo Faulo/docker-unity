@@ -229,6 +229,14 @@ Describe "Docker MCP daemon contract [$Os, $Image]" -Tag 'DockerDaemon' {
         $project.packages.custom | Should -BeExactly '1.2.3'
     }
 
+    It 'keeps Windows supervision records out of shared license storage' -Skip:($Os -ne 'windows') {
+        $result = Invoke-DockerOutput -Context $Context -Arguments @(
+            'exec', $controller, 'pwsh', '-NoLogo', '-NoProfile', '-Command',
+            "Test-Path -LiteralPath 'C:\ProgramData\Unity\ready.json'"
+        )
+        $result.Trim() | Should -BeExactly 'False'
+    }
+
     It 'preserves method arguments, stdout, stderr and exit status' {
         $arguments = @('', 'two words', '--', '"quoted"')
         $result = Invoke-DaemonTool -Tool 'execute_method' -Arguments @{

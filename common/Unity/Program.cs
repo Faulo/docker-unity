@@ -472,7 +472,7 @@ sealed class StateStore {
         root = rootOverride
                ?? Environment.GetEnvironmentVariable("UNITY_STATE_DIRECTORY")
                ?? (OperatingSystem.IsWindows()
-                   ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "unity")
+                   ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "unity-runtime")
                    : "/run/unity");
         activeDirectory = Path.Combine(root, "active");
         eventDirectory = Path.Combine(root, "events");
