@@ -108,7 +108,7 @@ RUN install -m 0755 -d /etc/apt/keyrings && \
         > /etc/apt/sources.list.d/unityhub.list && \
     apt-get update && \
     apt-get install -y --no-install-recommends \
-        unityhub=3.12.1 \
+        unityhub=3.22.6 \
         libc6-dev && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*

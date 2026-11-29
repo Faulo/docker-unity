@@ -100,16 +100,15 @@ COPY windows/WindowsBase C:/unity/WindowsBase
 RUN & 'C:\unity\WindowsBase\install.ps1'; \
     Remove-Item -LiteralPath C:\unity\WindowsBase -Recurse -Force
 
-# Unity publishes the 3.12.1 installer under its 3.12.0 archive path. Its NSIS
-# process can hang in a container, so fall back to its verified app archive.
-ENV UNITY_HUB_VERSION=3.12.1
+# The NSIS process can hang in a container; retain the verified archive fallback.
+ENV UNITY_HUB_VERSION=3.22.6
 # hadolint shell=powershell
 RUN $installer = 'C:\UnityHubSetup.exe'; \
     $hubDirectory = 'C:\Program Files\Unity Hub'; \
     $hubExecutable = Join-Path $hubDirectory 'Unity Hub.exe'; \
-    Invoke-WebRequest -Uri 'https://public-cdn.cloud.unity3d.com/hub/3.12.0/UnityHubSetup.exe' -OutFile $installer; \
+    Invoke-WebRequest -Uri 'https://public-cdn.cloud.unity3d.com/hub/prod/3.22.6/UnityHubSetup-3.22.6-x64.exe' -OutFile $installer; \
     $actualHash = (Get-FileHash -Algorithm SHA256 $installer).Hash; \
-    if ($actualHash -ne '0B8E6941A6A2A7C1DF68B16451E4CC7F8F633C6B5488B21A47860179FD5D8802') { \
+    if ($actualHash -ne '2BD8B7086C0BC986F033A31B55BC5D1F5452D10CAB66B5F41C98AB5D84CABFA2') { \
         throw "Unity Hub installer checksum mismatch: $actualHash" \
     }; \
     $extractRoot = 'C:\UnityHubSetup'; \
@@ -122,7 +121,7 @@ RUN $installer = 'C:\UnityHubSetup.exe'; \
     if ($appArchives.Count -ne 1) { throw "Expected one Unity Hub app archive, found $($appArchives.Count)" }; \
     $appArchive = $appArchives[0].FullName; \
     $uninstaller = (Get-ChildItem -LiteralPath $extractRoot -Filter 'Uninstall Unity Hub.exe' -Recurse | Select-Object -First 1).FullName; \
-    $process = Start-Process -FilePath $installer -ArgumentList '/S' -PassThru; \
+    $process = Start-Process -FilePath $installer -ArgumentList '/S' -WindowStyle Hidden -PassThru; \
     $installerExited = $process.WaitForExit(30000); \
     $needsExtraction = -not $installerExited; \
     if ($installerExited -and $process.ExitCode -ne 0) { $needsExtraction = $true }; \

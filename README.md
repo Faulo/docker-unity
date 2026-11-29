@@ -86,6 +86,19 @@ Package declarations are maintained in
 [`windows/unity.nuspec`](windows/unity.nuspec), with additional setup in each
 Dockerfile. Node.js, npm, Butler, and SteamCMD are not included.
 
+Both images use Unity Hub 3.22.6, the final Hub 3 release, to retain headless
+Editor and module installation. Its bundled Unity CLI is available at
+`/usr/lib/unityhub/resources/unity` on Linux and
+`C:\Program Files\Unity Hub\resources\unity.exe` on Windows for licensing
+workflows. Invoke it by its full path; the public `unity` command remains the
+`slothsoft/unity` launcher. Bundling the CLI does not itself activate a Personal
+license.
+
+The bundled CLI also starts on Windows Server Core 2019. Hub's `--headless`
+commands fail there with a native stack overflow (`0xC00000FD`), including on a
+clean Microsoft Server Core image. Use the full Windows image for Hub-based
+Editor and module installation.
+
 ### Unity code analysis
 
 Both images bundle the latest stable `Microsoft.Unity.Analyzers` package at
