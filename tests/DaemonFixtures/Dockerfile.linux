@@ -7,5 +7,6 @@ RUN dotnet publish --runtime linux-x64 --self-contained false --disable-build-se
 
 FROM ${BASE_IMAGE}
 COPY --from=backend /backend/unity /usr/local/bin/composer
+COPY tests/licensing/keyring.py /keyring.py
 RUN chmod 755 /usr/local/bin/composer
 ENV UNITY_CALL_TIMEOUT=300

@@ -68,6 +68,10 @@ static class Program {
             return ProjectProbe.Run(args[1]);
         }
 
+        if (OperatingSystem.IsLinux() && args.Length >= 3 && args[0] == "composer-session") {
+            return await LinuxComposerSession.RunAsync(args[1], args[2..]);
+        }
+
         Console.Error.WriteLine("Usage: unity-sidecar [status|health]");
         return 2;
     }
@@ -690,9 +694,21 @@ sealed class ChildProcess : IDisposable {
 
 static class ProcessTree {
     internal static ChildProcess StartComposer(string[] args, string invocationId, RuntimeCredentials credentials) {
-        return OperatingSystem.IsWindows()
-            ? WindowsProcessTree.Start(Program.ComposerStartInfo(args, credentials: credentials), invocationId)
-            : UnixProcessTree.Start(Program.ComposerStartInfo(args, credentials: credentials), invocationId);
+        var composer = Program.ComposerStartInfo(args, credentials: credentials);
+        if (OperatingSystem.IsWindows()) {
+            return WindowsProcessTree.Start(composer, invocationId);
+        }
+        if (!OperatingSystem.IsLinux()) {
+            throw new PlatformNotSupportedException("Unity containers require Linux or Windows.");
+        }
+
+        var session = new LinuxComposerSession(invocationId);
+        try {
+            return UnixProcessTree.Start(session.Wrap(composer), invocationId, session);
+        } catch {
+            session.Dispose();
+            throw;
+        }
     }
 
     internal static Task TerminateChildAsync(ChildProcess child, TimeSpan gracePeriod) => OperatingSystem.IsWindows()
@@ -702,6 +718,7 @@ static class ProcessTree {
     internal static async Task TerminateRecordAsync(InvocationRecord record, TimeSpan gracePeriod) {
         if (OperatingSystem.IsLinux()) {
             await UnixProcessTree.TerminateAsync(record.rootProcess, record.id, gracePeriod);
+            LinuxComposerSession.CleanupInvocation(record.id);
             return;
         }
         if (!record.rootProcess.IsAlive()) {

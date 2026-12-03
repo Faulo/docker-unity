@@ -280,6 +280,25 @@ Describe "Docker MCP daemon contract [$Os, $Image]" -Tag 'DockerDaemon' {
         (Get-SingleDaemonWorker) | Should -BeExactly $worker
     }
 
+    It 'initializes a fresh unlocked keyring for consecutive jobs on a reused worker' -Skip:($Os -ne 'linux') {
+        $previous = $null
+        $worker = $null
+        foreach ($attempt in 1..2) {
+            $result = Invoke-TestMethod -Method 'DaemonTests.Keyring'
+            $result.exitStatus | Should -Be 0 -Because $result.errorOutput
+            $probe = $result.output | ConvertFrom-Json
+            if ($previous) {
+                $probe.bus | Should -Not -BeExactly $previous.bus
+                $probe.control | Should -Not -BeExactly $previous.control
+                (Get-SingleDaemonWorker) | Should -BeExactly $worker
+            }
+            $worker = Get-SingleDaemonWorker
+            $check = Get-DockerCommandResult -Context $Context -Arguments @('exec', $worker, 'test', '!', '-e', $probe.control)
+            $check.ExitCode | Should -Be 0 -Because 'The private keyring directory must be removed after each job.'
+            $previous = $probe
+        }
+    }
+
     It 'accepts an incomplete request credential set without restoring the empty field' {
         $result = Invoke-TestMethod -Method 'DaemonTests.Partial' -Headers @{ 'X-Unity-Credentials-Usr' = '' }
         $backend = $result.output | ConvertFrom-Json

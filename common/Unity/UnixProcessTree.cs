@@ -19,7 +19,7 @@ static class UnixProcessTree {
     [DllImport("libc", SetLastError = true)]
     static extern int pidfd_send_signal(SafeFileHandle descriptor, int signal, IntPtr info, uint flags);
 
-    internal static ChildProcess Start(ProcessStartInfo composer, string invocationId) {
+    internal static ChildProcess Start(ProcessStartInfo composer, string invocationId, IDisposable? resource = null) {
         var startInfo = new ProcessStartInfo("/usr/bin/setsid") { UseShellExecute = false, WorkingDirectory = composer.WorkingDirectory };
         startInfo.Environment.Clear();
         foreach (var variable in composer.Environment) {
@@ -33,7 +33,7 @@ static class UnixProcessTree {
             startInfo.ArgumentList.Add(argument);
         }
         var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Failed to start Composer process group.");
-        return new ChildProcess(process, process.Id, null, () => { }, null, invocationId);
+        return new ChildProcess(process, process.Id, null, () => { }, resource, invocationId);
     }
 
     internal static async Task TerminateAsync(ProcessIdentity root, string? invocationId, TimeSpan gracePeriod) {

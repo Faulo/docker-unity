@@ -58,6 +58,15 @@ static int executeMethod(string[] command) {
         return 2;
     }
 
+    if (command[2] == "DaemonTests.Keyring") {
+        using var probe = Process.Start(new ProcessStartInfo("python3") {
+            ArgumentList = { "/keyring.py" },
+            UseShellExecute = false
+        }) ?? throw new InvalidOperationException("Could not start keyring probe.");
+        probe.WaitForExit();
+        return probe.ExitCode;
+    }
+
     int arguments = Array.IndexOf(command, "--");
     string[] values = arguments < 0 ? [] : command[(arguments + 1)..];
     if (command[2] == "DaemonTests.Progress") {

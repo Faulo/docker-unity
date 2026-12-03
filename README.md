@@ -50,6 +50,15 @@ Set the credential variables in your shell or CI environment first. The first
 run may download the editor and take substantially longer than later runs.
 Unity authentication and licensing requirements still apply.
 
+With Unity and mailbox credentials configured, `slothsoft/unity` 3.x checks for
+an active license before the first Editor run. If needed, it signs in with the
+bundled Unity CLI and activates Personal non-interactively, retrieving an emailed
+verification code from the configured mailbox. Linux native commands create a
+private D-Bus session and unlocked GNOME keyring for each Composer job, including
+sidecar jobs started with `docker exec`. The generated keyring password is passed
+on stdin, and temporary keyring storage is removed when the job finishes or is
+cancelled. Unity's normal license and configuration paths remain persistent.
+
 The Linux image prepares Unity 2021.3's Bee executable before the editor runs.
 It preserves the original binary and disables the stdin canary that stalls
 script compilation on this image. The editor cache must be writable on first
@@ -309,6 +318,7 @@ docker --context windows build --file windows/Dockerfile --tag tmp/unity:latest 
 | Argument | Default | Applies to |
 | --- | --- | --- |
 | `UNITY_TIMEOUT` | `14400` | Composer child-process timeout in seconds, both images |
+| `SLOTHSOFT_UNITY_VERSION` | `^3.0.0` | Composer version constraint, both images |
 | `DOTNET_VERSION` | `9.0` | Runtime SDK release line, both images |
 | `BLENDER_SERIES` | `4.5` | Blender release line, both images |
 | `OS_BASE` | `ltsc2019` | Windows base release |
@@ -316,6 +326,11 @@ docker --context windows build --file windows/Dockerfile --tag tmp/unity:latest 
 The shared [Docker publication workflow](https://github.com/Faulo/workflows-docker)
 uses [`docker.json`](docker.json) to define native builds, platform tags, and
 Docker Hub metadata.
+
+The root `.env` supplies `SLOTHSOFT_UNITY_VERSION` to both publication builds
+through `docker.json`. Both Dockerfiles use the same default constraint for
+standalone builds. When overriding it locally, pass the same
+`--build-arg SLOTHSOFT_UNITY_VERSION=...` to both platform builds.
 
 ## Support and contributions
 

@@ -248,8 +248,10 @@ ENV UNITY_CALL_TIMEOUT=86400
 ENV UNITY_MCP=0
 
 ARG UNITY_TIMEOUT="14400"
+ARG SLOTHSOFT_UNITY_VERSION="^3.0.0"
+# Invoke PHP directly so the batch shim cannot consume the caret constraint.
 # hadolint shell=powershell
-RUN composer require ('slothsoft/unity'); \
+RUN php (Join-Path $env:ProgramData 'ComposerSetup/bin/composer.phar') require ('slothsoft/unity:' + $env:SLOTHSOFT_UNITY_VERSION); \
     if ($LASTEXITCODE -ne 0) { throw 'Failed to require slothsoft/unity' }; \
     composer config process-timeout $env:UNITY_TIMEOUT; \
     if ($LASTEXITCODE -ne 0) { throw 'Failed to configure the Composer process timeout' }; \

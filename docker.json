@@ -5,6 +5,9 @@
     "description": "Unity builds, tests, and MCP automation for Linux and Windows containers",
     "overviewFile": "README.md",
     "context": ".",
+    "buildArgs": {
+        "SLOTHSOFT_UNITY_VERSION": "$SLOTHSOFT_UNITY_VERSION"
+    },
     "cleanupWindowsRunner": true,
     "matrix": {
         "product": {

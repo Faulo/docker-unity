@@ -153,8 +153,9 @@ ENV UNITY_CALL_TIMEOUT="86400"
 ENV UNITY_MCP="0"
 
 ARG UNITY_TIMEOUT="14400"
+ARG SLOTHSOFT_UNITY_VERSION="^3.0.0"
 RUN install -m 0755 -d /unity && \
-    composer require "slothsoft/unity:^2.24.1" && \
+    composer require "slothsoft/unity:${SLOTHSOFT_UNITY_VERSION}" && \
     composer config process-timeout "$UNITY_TIMEOUT" && \
     composer update --no-interaction --no-dev --optimize-autoloader --classmap-authoritative
 

@@ -1,11 +1,13 @@
 ca-certificates
 cpio
+dbus-daemon
 curl
 desktop-file-utils
 ffmpeg
 git
 git-lfs
 gnupg
+gnome-keyring
 libasound2
 libdbus-1-3
 libegl1
